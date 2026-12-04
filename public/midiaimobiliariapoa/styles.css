@@ -1037,7 +1037,7 @@ section {
 #experience {
   position: relative;
   background: linear-gradient(180deg, rgba(12, 13, 16, 0.6) 0%, rgba(12, 13, 16, 0.78) 100%),
-              center center / cover no-repeat url('./assets/numbers-bg.png');
+              center center / cover no-repeat url('./assets/numbers-bg.webp');
   border-bottom: 1px solid var(--border-subtle);
 }
 

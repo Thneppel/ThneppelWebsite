@@ -22,7 +22,7 @@ const first = sequence.find((id) => id !== '3d');
   class="hero"
   aria-labelledby="hero-title"
   style={`--symbol: url("${symbolUrl}")`}
-  data-loading
+  data-standby
 >
   <!-- Nome e função: fora da vista, mas lidos pelo Google e por leitores de tela -->
   <h1 id="hero-title" class="sr-only">Thiago Neppel — {t(locale, 'hero.role')}</h1>
@@ -54,19 +54,11 @@ const first = sequence.find((id) => id !== '3d');
     }
   </div>
 
-  <!-- Loading: some quando o shader CRT fica pronto (ou quando cai no 2D) -->
-  <div class="loader" role="status" data-loader>
-    <!-- Símbolo enchendo de vermelho conforme o progresso (--p) -->
-    <div class="loader-glyph" aria-hidden="true"><span></span></div>
-    <div class="loader-meta">
-      <span class="loader-text">{t(locale, 'hero.loading')}</span>
-      <span class="loader-pct" data-loader-pct aria-hidden="true">000%</span>
-    </div>
-    <span class="loader-bar" aria-hidden="true"><span></span></span>
-  </div>
+  <!-- Tela "em espera" enquanto o CRT carrega: escura, com varredura e um ponto de luz -->
+  <div class="standby" aria-hidden="true"><span></span></div>
 
   <!-- Sem JavaScript, não há o que esperar -->
-  <noscript><style is:inline>.hero[data-loading] > * { opacity: 1 !important; } .hero .loader { display: none !important; }</style></noscript>
+  <noscript><style is:inline>.hero[data-standby] .backname, .hero[data-standby] .stage { opacity: 1 !important; } .hero .standby { display: none !important; }</style></noscript>
 </section>
 
 <script>
@@ -78,87 +70,23 @@ const first = sequence.find((id) => id !== '3d');
   const stage = document.querySelector<HTMLElement>('[data-hero]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Tira o loading e revela a abertura (com o CRT ou com a reserva em HTML).
-  const reveal = () => {
-    const el = document.querySelector<HTMLElement>('.hero[data-loading]');
-    if (!el) return;
-    el.removeAttribute('data-loading');
-    el.querySelector('[data-loader]')?.setAttribute('aria-hidden', 'true');
-  };
+  // Sai da espera: mostra a abertura (com o CRT, se já estiver pronto, ou o 2D no HTML).
+  const wake = () => document.querySelector('.hero[data-standby]')?.removeAttribute('data-standby');
 
-  if (!stage || reduced) reveal();
-
-  /**
-   * Progresso do loading. Não dá para medir o download/compilação de verdade, então
-   * cada etapa concluída libera um teto e o número avança devagar até ele.
-   */
-  const createProgress = (hero: HTMLElement) => {
-    const loader = hero.querySelector<HTMLElement>('[data-loader]');
-    const pct = hero.querySelector<HTMLElement>('[data-loader-pct]');
-    const t0 = performance.now();
-    let shown = 0;
-    let target = 6;
-    let cap = 35;
-    let raf = 0;
-    let done: (() => void) | null = null;
-
-    const paint = () => {
-      loader?.style.setProperty('--p', `${shown.toFixed(2)}%`);
-      if (pct) pct.textContent = `${String(Math.floor(shown)).padStart(3, '0')}%`;
-    };
-
-    const loop = () => {
-      target = Math.min(cap, target + 0.12);
-      shown += (target - shown) * (done ? 0.18 : 0.06);
-      if (done && shown > 99.4) {
-        shown = 100;
-        paint();
-        // Segura o "100%" um instante antes de ligar a tela.
-        window.setTimeout(done, 180);
-        return;
-      }
-      paint();
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-
-    return {
-      /** Libera o progresso até `value` (etapa concluída) e o próximo teto. */
-      step(value: number, nextCap: number) {
-        target = Math.max(target, value);
-        cap = Math.max(cap, nextCap);
-      },
-      /** Corre até 100% e então chama `then`. Se foi rápido (loading nem apareceu), vai direto. */
-      finish(then: () => void) {
-        if (performance.now() - t0 < 300) {
-          cancelAnimationFrame(raf);
-          then();
-          return;
-        }
-        target = cap = 100;
-        done = then;
-      },
-      stop() {
-        cancelAnimationFrame(raf);
-      },
-    };
-  };
+  if (!stage || reduced) wake();
 
   if (stage && !reduced) {
     const hero = stage.closest<HTMLElement>('.hero')!;
-    const progress = createProgress(hero);
-    // Se o shader demorar demais, mostra a montagem 2D enquanto ele termina de carregar.
-    const giveUp = window.setTimeout(() => {
-      progress.stop();
-      reveal();
-    }, 8000);
+    // Se o CRT demorar demais, mostra a montagem 2D enquanto ele termina de carregar.
+    const giveUp = window.setTimeout(wake, 6000);
     const sequence: string[] = JSON.parse(stage.dataset.sequence ?? '[]');
     const materials: Material3DId[] = JSON.parse(stage.dataset.materials ?? '[]');
     const timing: HeroTiming = JSON.parse(stage.dataset.timing ?? '{}');
     const frames = new Map<string, Element>();
     stage.querySelectorAll<HTMLElement>('[data-frame]').forEach((el) => frames.set(el.dataset.frame!, el));
 
-    // Enquanto o CRT não está pronto (ou sem WebGL), a montagem roda no HTML só com o 2D.
+    // A abertura fica "em espera" (tela escura) até o CRT ficar pronto e "ligar"
+    // (crt-power-on). Sem WebGL, ou se demorar, entra a montagem 2D no HTML.
     let crt: HeroCrt | null = null;
     let index = -1;
     let timer = 0;
@@ -195,8 +123,7 @@ const first = sequence.find((id) => id !== '3d');
     import('../../scripts/heroCrt')
       .then(async ({ createHeroCrt }) => {
         // three.js baixado: agora é montar a cena e compilar o shader.
-        progress.step(55, 90);
-        // Deixa o navegador pintar o novo número antes da compilação travar a página.
+        // Deixa o navegador pintar a tela de espera antes da compilação travar a página.
         await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
         return createHeroCrt({
           hero,
@@ -220,8 +147,7 @@ const first = sequence.find((id) => id !== '3d');
       })
       .finally(() => {
         window.clearTimeout(giveUp);
-        // Fecha em 100% e espera o primeiro quadro do canvas ir para a tela antes de revelar.
-        progress.finish(() => requestAnimationFrame(() => requestAnimationFrame(reveal)));
+        wake();
       });
   }
 </script>
@@ -305,173 +231,66 @@ const first = sequence.find((id) => id !== '3d');
     opacity: 0;
   }
 
-  /* --- Loading --- */
-  /* Tudo da abertura entra com fade quando o loading sai */
-  .crt,
+  /* --- Espera --- */
+  /* Tudo da abertura entra com fade quando sai da espera */
   .backname,
   .stage {
     transition: opacity 0.6s var(--ease);
   }
 
-  .hero[data-loading] .crt,
-  .hero[data-loading] .backname,
-  .hero[data-loading] .stage {
+  .hero[data-standby] .backname,
+  .hero[data-standby] .stage {
     opacity: 0;
   }
 
-  /* Ao revelar, o CRT "liga": uma linha fina que se abre na tela inteira, com flash */
-  .hero[data-crt-on]:not([data-loading]) .crt {
-    transition: none;
-    animation: crt-power-on 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  .loader {
-    --p: 0%;
+  .standby {
     position: absolute;
     inset: 0;
     z-index: 3;
     display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 1.4rem;
+    place-items: center;
     pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 0.35s var(--ease),
-      transform 0.35s var(--ease),
-      visibility 0s linear 0.35s;
-    transform: scaleY(0.02);
-  }
-
-  /* Linhas de varredura e vinheta por cima, como um monitor desligando/ligando */
-  .loader::before {
-    content: '';
-    position: absolute;
-    inset: 0;
     background:
       repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 3px),
       radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.65) 100%);
-    animation: loader-flicker 3.2s steps(1) infinite;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s var(--ease),
+      visibility 0s linear 0.3s;
   }
 
-  /* Faixa de luz descendo devagar pela tela */
-  .loader::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 18vh;
-    top: -18vh;
-    background: linear-gradient(180deg, transparent, rgba(220, 15, 42, 0.07) 60%, transparent);
-    animation: loader-roll 3.6s linear infinite;
-  }
-
-  .hero[data-loading] .loader {
+  .hero[data-standby] .standby {
     opacity: 1;
     visibility: visible;
-    transform: none;
-    /* Já entra pronto, sem animação de entrada */
     transition: none;
   }
 
-  .loader > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Símbolo: contorno apagado, enchendo de vermelho de baixo para cima */
-  .loader-glyph {
-    width: min(64vw, 400px);
-    aspect-ratio: 684 / 349;
-    filter: drop-shadow(0 0 14px rgba(220, 15, 42, 0.55)) drop-shadow(0 0 40px rgba(220, 15, 42, 0.25));
-    animation: loader-glitch 2.8s steps(1) infinite;
-  }
-
-  .loader-glyph span {
-    display: block;
-    width: 100%;
-    height: 100%;
-    -webkit-mask: var(--symbol) center / contain no-repeat;
-    mask: var(--symbol) center / contain no-repeat;
-    background:
-      linear-gradient(0deg, transparent calc(var(--p) - 1.5%), rgba(255, 240, 240, 0.9) calc(var(--p) - 0.5%), transparent var(--p)),
-      linear-gradient(0deg, var(--accent) var(--p), rgba(247, 241, 234, 0.09) var(--p));
-    animation: loader-pulse 1.6s ease-in-out infinite;
-  }
-
-  .loader-meta {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 2rem;
-    width: min(64vw, 400px);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
-  }
-
-  .loader-text {
-    color: var(--text-secondary);
-  }
-
-
-  .loader-pct {
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-    text-shadow: 0 0 10px rgba(220, 15, 42, 0.7);
-  }
-
-  .loader-bar {
-    position: relative;
-    width: min(64vw, 400px);
-    height: 2px;
-    margin-top: -0.6rem;
-    background: var(--border);
-  }
-
-  .loader-bar span {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--p);
-    background: var(--accent);
+  /* Ponto de luz no centro, como o resto de imagem de um tubo em espera */
+  .standby span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff4f4;
     box-shadow:
-      0 0 8px var(--accent),
-      0 0 22px rgba(220, 15, 42, 0.6);
+      0 0 8px 2px rgba(255, 220, 220, 0.8),
+      0 0 30px 8px rgba(220, 15, 42, 0.55),
+      0 0 90px 30px rgba(220, 15, 42, 0.18);
+    animation: standby-pulse 1.8s ease-in-out infinite;
   }
 
-  @keyframes loader-flicker {
-    0%, 100% { opacity: 1; }
-    41% { opacity: 0.75; }
-    42% { opacity: 1; }
-    77% { opacity: 0.85; }
-    78% { opacity: 1; }
-  }
-
-  @keyframes loader-roll {
-    to {
-      transform: translateY(calc(100vh + 18vh));
-    }
-  }
-
-  /* Tremidas rápidas e raras, como sinal ruim */
-  @keyframes loader-glitch {
-    0%, 100% { transform: none; }
-    62% { transform: translateX(-3px) skewX(-4deg); }
-    63% { transform: translateX(4px); }
-    64% { transform: none; }
-    88% { transform: translateX(2px) scaleY(0.96); }
-    89% { transform: none; }
-  }
-
-  @keyframes loader-pulse {
+  @keyframes standby-pulse {
     50% {
-      opacity: 0.82;
+      opacity: 0.45;
+      transform: scale(0.8);
     }
   }
 
+  /* Ao revelar, o CRT "liga": uma linha fina que se abre na tela inteira, com flash */
+  .hero[data-crt-on] .crt {
+    transition: none;
+    animation: crt-power-on 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
 
   @keyframes crt-power-on {
     0% {
