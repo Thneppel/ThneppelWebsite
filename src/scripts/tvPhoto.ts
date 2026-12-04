@@ -62,14 +62,8 @@ void main() {
 const FRAG = /* glsl */ `
 uniform sampler2D photo;
 uniform sampler2D thumb;
-uniform sampler2D mask; // r: vidro (borda suave), g: vidro bem desfocado
-
-// Área acesa do tubo (onde a imagem aparece), em coordenadas da tela (0..1):
-// recuada da borda do vidro, com cantos arredondados, como num CRT de verdade.
-#define RASTER_MARGIN 0.036
-#define RASTER_RADIUS 0.075
-// Vidro é mais alto que largo na foto: corrige para os cantos ficarem redondos.
-#define RASTER_Y 1.19
+uniform sampler2D mask; // r: vidro (borda suave), g: vidro desfocado, b: área acesa
+uniform sampler2D glow; // r: luz perto do vidro, g: luz larga (moldura e gabinete)
 
 uniform mat3 toScreen;
 uniform vec2 uvScale;
@@ -82,11 +76,6 @@ varying vec2 vUv;
 
 float rand(vec2 c) {
   return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453);
-}
-
-float roundRect(vec2 p, vec2 halfSize, float r) {
-  vec2 q = abs(p) - halfSize + r;
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
 // Amostra da thumb em coordenadas da tela (0..1, y para baixo), recortada em 4:3.
@@ -102,20 +91,20 @@ void main() {
   vec2 p = vec2(vUv.x, 1.0 - vUv.y);
   vec3 s = toScreen * vec3(p, 1.0);
   vec2 suv = s.xy / s.z;
-  vec2 m = texture2D(mask, vUv).rg;
+  vec3 m = texture2D(mask, vUv).rgb;
   float inside = m.r;
   // Perto da borda do vidro o desfocado fica em ~0.5; no meio, 1.
   float depth = smoothstep(0.42, 0.9, m.g);
-  // Contorno da área acesa, levemente abaulado para fora como o vidro.
-  vec2 rc = suv - 0.5;
-  vec2 rv = rc * (1.0 - 0.08 * dot(rc, rc)) * vec2(1.0, RASTER_Y);
-  float redge = roundRect(rv, vec2(0.5 - RASTER_MARGIN, (0.5 - RASTER_MARGIN) * RASTER_Y), RASTER_RADIUS);
-  float raster = smoothstep(0.005, -0.005, redge);
+  // Área acesa: o próprio contorno do vidro, recuado (segue o formato do tubo da foto).
+  float raster = m.b;
 
   // Cor média da tela (para a luz que vaza na moldura).
   vec3 avg = (thumbAt(vec2(0.25, 0.25)) + thumbAt(vec2(0.75, 0.25)) + thumbAt(vec2(0.5, 0.5)) +
               thumbAt(vec2(0.25, 0.75)) + thumbAt(vec2(0.75, 0.75))) / 5.0;
   avg = mix(avg * hasThumb, vec3(0.45), noiseAmt);
+  // Tubo não é luz contínua: oscila um pouco a cada quadro.
+  float flicker = 0.9 + 0.1 * rand(vec2(time, 3.7));
+  vec3 light = avg * flicker;
 
   vec3 col = photoCol;
 
@@ -146,7 +135,7 @@ void main() {
     c *= 1.0 - d * 1.2;
     c += (rand(suv * 731.0 + fract(time)) - 0.5) * 0.045;
     // A imagem só existe na área acesa; perto da borda dela o fósforo perde força.
-    c = max(c, 0.0) * raster * mix(0.5, 1.0, smoothstep(0.0, -0.07, redge));
+    c = max(c, 0.0) * raster * mix(0.55, 1.0, smoothstep(0.55, 0.95, m.g));
     // Tubo escurece nas bordas do vidro.
     c *= mix(0.6, 1.0, depth);
     // Na margem entre a imagem e a borracha, só um brilho fraco do tubo ligado.
@@ -159,9 +148,21 @@ void main() {
     col = mix(photoCol, screenCol, inside);
   }
 
-  // Luz da tela batendo só na moldura logo em volta do vidro.
-  float spill = (1.0 - inside) * m.g * m.g;
-  col += avg * spill * 0.16;
+  // Luz da tela na moldura e no gabinete: ilumina o plástico (cor da foto x luz)
+  // e soma um brilho fraco, mais forte colado no vidro e caindo para fora.
+  vec2 gl = texture2D(glow, vUv).rg;
+  float near = (1.0 - inside) * gl.r;
+  float far = (1.0 - inside) * gl.g;
+  col += photoCol * light * (near * 3.2 + far * 1.2);
+  col += light * (near * 0.2 + far * 0.045);
+
+  // Por cima de tudo, como na abertura: grão de filme (troca a cada quadro, 12 fps)
+  // e linhas de varredura bem leves, para a foto não ficar lisa.
+  vec2 px = gl_FragCoord.xy;
+  float grain = rand(floor(px / 1.5) + fract(time) * 31.0) - 0.5;
+  col *= 1.0 + grain * 0.24;
+  col += grain * 0.004;
+  col *= 0.95 + 0.05 * sin(px.y * 3.14159 * 0.5);
 
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -194,11 +195,11 @@ function screenHomography(corners: [number, number][]): Matrix3 {
   return m.invert();
 }
 
-/**
- * Máscara do vidro desenhada a partir do contorno: canal vermelho com a borda suave
- * (recorte da imagem) e verde bem desfocado (sombra do tubo e luz na moldura).
- */
-function glassMask(outline: [number, number][], aspect: number): CanvasTexture {
+/** Margem entre a borda do vidro e a área acesa, em fração da largura da foto. */
+const RASTER_INSET = 0.011;
+
+/** Canvas preto do tamanho da máscara, com o contorno do vidro já como Path2D. */
+function maskCanvas(outline: [number, number][], aspect: number) {
   const W = 1024;
   const H = Math.round(W / aspect);
   const c = document.createElement('canvas');
@@ -211,16 +212,57 @@ function glassMask(outline: [number, number][], aspect: number): CanvasTexture {
   outline.forEach(([x, y], i) => (i ? path.lineTo(x * W, y * H) : path.moveTo(x * W, y * H)));
   path.closePath();
   ctx.globalCompositeOperation = 'lighter';
+  return { c, ctx, path, W };
+}
+
+function toTexture(c: HTMLCanvasElement): CanvasTexture {
+  const t = new CanvasTexture(c);
+  t.minFilter = LinearFilter;
+  t.generateMipmaps = false;
+  return t;
+}
+
+/**
+ * Máscara do vidro desenhada a partir do contorno: vermelho com a borda suave (recorte
+ * da imagem), verde desfocado (sombra do tubo) e azul com a área acesa, o mesmo contorno
+ * recuado em RASTER_INSET.
+ */
+function glassMask(outline: [number, number][], aspect: number): CanvasTexture {
+  const { c, ctx, path, W } = maskCanvas(outline, aspect);
   ctx.filter = 'blur(1.4px)';
   ctx.fillStyle = '#f00';
   ctx.fill(path);
   ctx.filter = `blur(${Math.round(W * 0.022)}px)`;
   ctx.fillStyle = '#0f0';
   ctx.fill(path);
-  const t = new CanvasTexture(c);
-  t.minFilter = LinearFilter;
-  t.generateMipmaps = false;
-  return t;
+  // Área acesa: preenche em azul num canvas à parte e apaga uma faixa pela borda.
+  const r = document.createElement('canvas');
+  r.width = c.width;
+  r.height = c.height;
+  const rctx = r.getContext('2d')!;
+  rctx.fillStyle = '#00f';
+  rctx.fill(path);
+  rctx.globalCompositeOperation = 'destination-out';
+  rctx.lineWidth = W * RASTER_INSET * 2;
+  rctx.lineJoin = 'round';
+  rctx.stroke(path);
+  ctx.filter = 'blur(1px)';
+  ctx.drawImage(r, 0, 0);
+  ctx.filter = 'none';
+  return toTexture(c);
+}
+
+/** Luz que sai do vidro: vermelho curto (borda da moldura), verde largo (gabinete). */
+function glowMask(outline: [number, number][], aspect: number): CanvasTexture {
+  const { c, ctx, path, W } = maskCanvas(outline, aspect);
+  ctx.filter = `blur(${Math.round(W * 0.03)}px)`;
+  ctx.fillStyle = '#f00';
+  ctx.fill(path);
+  ctx.filter = `blur(${Math.round(W * 0.085)}px)`;
+  ctx.fillStyle = '#0f0';
+  ctx.fill(path);
+  ctx.filter = 'none';
+  return toTexture(c);
 }
 
 export async function createTvPhoto(opts: TvPhotoOptions): Promise<TvPhoto> {
@@ -245,6 +287,7 @@ export async function createTvPhoto(opts: TvPhotoOptions): Promise<TvPhoto> {
       photo: { value: null },
       thumb: { value: null },
       mask: { value: null },
+      glow: { value: null },
       toScreen: { value: screenHomography(opts.corners) },
       uvScale: { value: [1, 1] },
       uvOffset: { value: [0, 0] },
@@ -356,6 +399,8 @@ export async function createTvPhoto(opts: TvPhotoOptions): Promise<TvPhoto> {
   const photoImg = photo.image as { width: number; height: number };
   const mask = glassMask(opts.outline, photoImg.width / photoImg.height);
   material.uniforms.mask.value = mask;
+  const glow = glowMask(opts.outline, photoImg.width / photoImg.height);
+  material.uniforms.glow.value = glow;
   if (!opts.animate) {
     setThumb(first);
     render();
@@ -381,6 +426,7 @@ export async function createTvPhoto(opts: TvPhotoOptions): Promise<TvPhoto> {
       ro.disconnect();
       photo.dispose();
       mask.dispose();
+      glow.dispose();
       thumbs.forEach((p) => p.then((t) => t.dispose()));
       material.dispose();
       geometry.dispose();
