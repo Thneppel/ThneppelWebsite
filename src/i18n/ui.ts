@@ -7,9 +7,9 @@ export const defaultLocale: Locale = 'en';
 
 export const ui = {
   en: {
-    'meta.title': 'Thiago Neppel | Creative director & video editor',
+    'meta.title': 'Thiago Neppel | Designer & creative director',
     'meta.description':
-      'Creative director and video editor blending cinematic aesthetics, visual identity and retention-driven editing for brands, YouTube channels and games.',
+      'Designer and creative director in Porto Alegre, Brazil. Brand, product, film, editing, sound design, games and software: a one-person studio, from the first idea to the final cut.',
 
     'nav.work': 'Work',
     'nav.about': 'About',
@@ -23,10 +23,9 @@ export const ui = {
     'nav.menu': 'Open menu',
     'lang.label': 'Language',
 
-    'hero.role': 'Creative director · Video editor',
-    'hero.loading': 'Loading',
+    'hero.role': 'Designer · Creative director',
 
-    'about.eyebrow': 'About',
+    'about.eyebrow': 'What I do',
     'about.title': 'Ideas cut',
     'about.titleAccent': 'to be watched.',
     'about.p1':
@@ -36,6 +35,13 @@ export const ui = {
     'about.stat.years': 'Years in video',
     'about.stat.videos': 'Videos in portfolio',
     'about.stat.clients': 'Brands & channels',
+    'me.eyebrow': 'About me',
+    'me.title': 'A studio',
+    'me.titleAccent': 'in one person.',
+    'me.text':
+      "I'm Thiago Neppel, a designer and creative director based in Porto Alegre, Brazil. For 9 years I've worked in advertising agencies and startups, directing film sets, leading creative teams and building brands. Today I take projects from the first idea to the final delivery: concept, design, filming, editing, sound and code.",
+    'me.cta': 'More about me',
+    'me.photoAlt': 'Black and white portrait of Thiago Neppel in a black cap and t-shirt',
     'about.ctaText': 'Have a project that needs to be seen?',
     'about.cta': 'Start a project',
 
@@ -107,9 +113,9 @@ export const ui = {
     'footer.rights': 'All rights reserved.',
   },
   'pt-br': {
-    'meta.title': 'Thiago Neppel | Diretor criativo e editor de vídeo',
+    'meta.title': 'Thiago Neppel | Designer e diretor criativo',
     'meta.description':
-      'Diretor criativo e editor de vídeo unindo estética cinematográfica, identidade visual e edição com foco em retenção para marcas, canais do YouTube e jogos.',
+      'Designer e diretor criativo em Porto Alegre. Marca, produto, filmagem, edição, sound design, jogos e software: um estúdio em uma pessoa só, da primeira ideia ao corte final.',
 
     'nav.work': 'Trabalhos',
     'nav.about': 'Sobre',
@@ -123,10 +129,9 @@ export const ui = {
     'nav.menu': 'Abrir menu',
     'lang.label': 'Idioma',
 
-    'hero.role': 'Diretor criativo · Editor de vídeo',
-    'hero.loading': 'Carregando',
+    'hero.role': 'Designer · Diretor criativo',
 
-    'about.eyebrow': 'Sobre mim',
+    'about.eyebrow': 'O que eu faço',
     'about.title': 'Ideias editadas',
     'about.titleAccent': 'para serem vistas.',
     'about.p1':
@@ -136,6 +141,13 @@ export const ui = {
     'about.stat.years': 'Anos em audiovisual',
     'about.stat.videos': 'Vídeos no portfólio',
     'about.stat.clients': 'Marcas e canais',
+    'me.eyebrow': 'Quem sou',
+    'me.title': 'Um estúdio',
+    'me.titleAccent': 'em uma pessoa só.',
+    'me.text':
+      'Sou Thiago Neppel, designer e diretor criativo em Porto Alegre. São 9 anos em agências de publicidade e startups, dirigindo sets de filmagem, liderando equipes criativas e construindo marcas. Hoje levo projetos da primeira ideia à entrega final: conceito, design, filmagem, edição, som e código.',
+    'me.cta': 'Mais sobre mim',
+    'me.photoAlt': 'Retrato em preto e branco de Thiago Neppel de boné e camiseta pretos',
     'about.ctaText': 'Tem um projeto que precisa ser visto?',
     'about.cta': 'Iniciar projeto',
 

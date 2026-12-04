@@ -28,10 +28,8 @@ export default defineConfig({
     '/blog/pt-br/posts/[year]/[slug]': '/pt-br/blog/posts/[year]/[slug]',
     '/blog/pt-br/tags/[tag]': '/pt-br/blog/tags/[tag]',
     // Restos do Hugo: páginas que deixaram de existir no site novo.
-    '/about/': '/#about',
-    '/pt-br/about/': '/pt-br/#about',
-    '/blog/about/': '/#about',
-    '/blog/pt-br/about/': '/pt-br/#about',
+    '/blog/about/': '/about/',
+    '/blog/pt-br/about/': '/pt-br/about/',
     '/mysoundlib/': 'https://mysoundlib.com/',
     '/pt-br/mysoundlib/': 'https://mysoundlib.com/',
     '/midia-imobiliaria/': '/midiaimobiliariapoa/',

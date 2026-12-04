@@ -1,0 +1,751 @@
+---
+// Página "Sobre" (/about/ e /pt-br/about/): quem sou, o que faço, trajetória e formação.
+// Os textos ficam aqui, por idioma; a experiência vem do currículo.
+import { getImage, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Portrait from './Portrait.astro';
+import portrait from '../assets/about/portrait-tall.jpg';
+import { getLocale, localePath, t } from '../i18n/ui';
+import { getPieces } from '../lib/projects';
+import youtubeViews from '../data/youtube-views.json';
+
+// Soma das visualizações dos vídeos do site (scripts/youtube-views.mjs), arredondada
+// para baixo em milhões com uma casa: 5.634.653 -> "5.6M+" / "5,6M+".
+const millions = Math.floor(youtubeViews.total / 100_000) / 10;
+const viewsLabel = `${millions.toLocaleString(Astro.currentLocale === 'pt-br' ? 'pt-BR' : 'en-US')}M+`;
+
+const locale = getLocale(Astro.currentLocale);
+
+const copy = {
+  en: {
+    metaTitle: 'About Thiago Neppel | Designer & creative director',
+    metaDescription:
+      'Thiago Neppel is a designer and creative director in Porto Alegre, Brazil, with 9 years in advertising agencies and startups. Brand, product, film, editing, sound, games and software.',
+    eyebrow: 'About',
+    role: 'Designer & creative director',
+    tagline: 'A one-person studio in Porto Alegre, Brazil.',
+    intro: [
+      'I started in graphic design in 2017 and spent the following years moving through every chair of an advertising agency: art assistant, graphic designer, art director and, for four years, head of audiovisual production at Cronic Digital, directing TV commercials, institutional films and digital campaigns from script to final cut.',
+      'Along the way I stopped choosing between disciplines. I design brands and products, direct and shoot, edit and do the sound design, name things, write code and build games and software. That is what I mean by a one-person studio: one head holding the whole idea, from strategy to the last frame.',
+      'Today I work independently with brands, agencies, YouTube channels and game studios, and I build my own products, like MySoundLib, a sound effects manager for video editors.',
+    ],
+    stats: [
+      { value: '9', label: 'Years in agencies and startups' },
+      { value: viewsLabel, label: 'Views on the videos in this portfolio' },
+      { value: '3', label: 'Languages: PT, EN, ES' },
+    ],
+    doEyebrow: 'What I do',
+    doTitle: 'Everything',
+    doAccent: 'under one roof.',
+    disciplines: [
+      { name: 'Design', items: ['Graphic design', 'Brand identity', 'Product design', 'Web design'] },
+      { name: 'Film', items: ['Creative direction', 'Filming & cinematography', 'Video editing', 'Motion graphics', 'Sound design'] },
+      { name: 'Build', items: ['Games', 'Software', 'Websites', 'Programming'] },
+      { name: 'Strategy', items: ['Naming', 'Brand strategy', 'Marketing', 'Campaigns'] },
+    ],
+    mosaicEyebrow: 'Selected work',
+    mosaicCta: 'See all work',
+    expEyebrow: 'Experience',
+    expTitle: 'The path',
+    expAccent: 'so far.',
+    experience: [
+      {
+        years: '2025 – now',
+        role: 'Designer & creative director',
+        company: 'Independent',
+        place: 'Porto Alegre, RS',
+        text: 'Direction, design and production for brands, agencies, YouTube channels and game studios. Creator of MySoundLib.',
+      },
+      {
+        years: '2021 – 2025',
+        role: 'Head of audiovisual production',
+        company: 'Cronic Digital',
+        place: 'Balneário Camboriú, SC',
+        text: 'Led the audiovisual team from pre-production to finishing. Directed and edited TV commercials and institutional films, and directed photography for multi-platform campaigns.',
+      },
+      {
+        years: '2020 – 2021',
+        role: 'Graphic designer, marketing',
+        company: 'Qualyteam',
+        place: 'Balneário Camboriú, SC',
+        text: 'Visual identities for campaigns and high-converting materials for social media, newsletters and lead generation at a quality-management software startup.',
+      },
+      {
+        years: '2019 – 2020',
+        role: 'Art director',
+        company: 'Inteligência Marketing',
+        place: 'Balneário Camboriú, SC',
+        text: 'Art direction for integrated campaigns and branding projects for clients across many industries.',
+      },
+      {
+        years: '2018 – 2019',
+        role: 'Graphic designer',
+        company: 'Central Cópias',
+        place: 'Balneário Camboriú, SC',
+        text: 'Print and digital layouts, from flyers and banners to corporate catalogs, with hands-on client service.',
+      },
+      {
+        years: '2017 – 2018',
+        role: 'Graphic designer',
+        company: 'Orgã Group',
+        place: 'Bento Gonçalves, RS',
+        text: 'Digital campaigns and visual identities for a wide client portfolio.',
+      },
+      {
+        years: '2017',
+        role: 'Art assistant intern',
+        company: 'CNEC Bento Gonçalves',
+        place: 'Bento Gonçalves, RS',
+        text: 'Visual materials for academic and institutional projects at the experimental agency.',
+      },
+    ],
+    eduTitle: 'Education',
+    education: ['Graphic Design at UNIVALI (2018 – 2021)', 'Advertising at CNEC Bento Gonçalves (2017 – 2018)'],
+    langTitle: 'Languages',
+    languages: ['Portuguese, native', 'English, advanced', 'Spanish, intermediate'],
+    ctaTitle: "Let's make something",
+    ctaAccent: 'worth watching.',
+    ctaWork: 'See my work',
+  },
+  'pt-br': {
+    metaTitle: 'Sobre Thiago Neppel | Designer e diretor criativo',
+    metaDescription:
+      'Thiago Neppel é designer e diretor criativo em Porto Alegre, com 9 anos em agências de publicidade e startups. Marca, produto, filmagem, edição, som, jogos e software.',
+    eyebrow: 'Sobre',
+    role: 'Designer e diretor criativo',
+    tagline: 'Um estúdio em uma pessoa só, em Porto Alegre.',
+    intro: [
+      'Comecei no design gráfico em 2017 e passei os anos seguintes por todas as cadeiras de uma agência de publicidade: assistente de arte, designer gráfico, diretor de arte e, por quatro anos, diretor de produção audiovisual na Cronic Digital, dirigindo comerciais de TV, vídeos institucionais e campanhas digitais do roteiro ao corte final.',
+      'No caminho, parei de escolher entre disciplinas. Desenho marcas e produtos, dirijo e filmo, edito e faço o sound design, dou nome às coisas, escrevo código e crio jogos e software. É isso que quero dizer com um estúdio em uma pessoa só: uma cabeça segurando a ideia inteira, da estratégia ao último frame.',
+      'Hoje trabalho de forma independente com marcas, agências, canais do YouTube e estúdios de jogos, e crio meus próprios produtos, como o MySoundLib, um gerenciador de efeitos sonoros para editores de vídeo.',
+    ],
+    stats: [
+      { value: '9', label: 'Anos em agências e startups' },
+      { value: viewsLabel, label: 'Views nos vídeos deste portfólio' },
+      { value: '3', label: 'Idiomas: PT, EN, ES' },
+    ],
+    doEyebrow: 'O que eu faço',
+    doTitle: 'Tudo',
+    doAccent: 'no mesmo lugar.',
+    disciplines: [
+      { name: 'Design', items: ['Design gráfico', 'Identidade visual', 'Design de produto', 'Web design'] },
+      { name: 'Audiovisual', items: ['Direção criativa', 'Filmagem e fotografia', 'Edição de vídeo', 'Motion graphics', 'Sound design'] },
+      { name: 'Desenvolvimento', items: ['Jogos', 'Software', 'Sites', 'Programação'] },
+      { name: 'Estratégia', items: ['Naming', 'Estratégia de marca', 'Marketing', 'Campanhas'] },
+    ],
+    mosaicEyebrow: 'Alguns trabalhos',
+    mosaicCta: 'Ver todos os trabalhos',
+    expEyebrow: 'Experiência',
+    expTitle: 'O caminho',
+    expAccent: 'até aqui.',
+    experience: [
+      {
+        years: '2025 – hoje',
+        role: 'Designer e diretor criativo',
+        company: 'Independente',
+        place: 'Porto Alegre, RS',
+        text: 'Direção, design e produção para marcas, agências, canais do YouTube e estúdios de jogos. Criador do MySoundLib.',
+      },
+      {
+        years: '2021 – 2025',
+        role: 'Diretor de produção audiovisual',
+        company: 'Cronic Digital',
+        place: 'Balneário Camboriú, SC',
+        text: 'Liderei a equipe audiovisual da pré-produção à finalização. Dirigi e editei comerciais de TV e vídeos institucionais, e fiz direção de fotografia para campanhas em várias plataformas.',
+      },
+      {
+        years: '2020 – 2021',
+        role: 'Designer gráfico, marketing',
+        company: 'Qualyteam',
+        place: 'Balneário Camboriú, SC',
+        text: 'Identidades visuais para campanhas e materiais de alta conversão para redes sociais, newsletters e geração de leads numa startup de software de gestão da qualidade.',
+      },
+      {
+        years: '2019 – 2020',
+        role: 'Diretor de arte',
+        company: 'Inteligência Marketing',
+        place: 'Balneário Camboriú, SC',
+        text: 'Direção de arte em campanhas integradas e projetos de branding para clientes de vários segmentos.',
+      },
+      {
+        years: '2018 – 2019',
+        role: 'Designer gráfico',
+        company: 'Central Cópias',
+        place: 'Balneário Camboriú, SC',
+        text: 'Diagramação de materiais impressos e digitais, de folhetos e banners a catálogos corporativos, com atendimento direto ao cliente.',
+      },
+      {
+        years: '2017 – 2018',
+        role: 'Designer gráfico',
+        company: 'Orgã Group',
+        place: 'Bento Gonçalves, RS',
+        text: 'Campanhas digitais e identidades visuais para uma carteira ampla de clientes.',
+      },
+      {
+        years: '2017',
+        role: 'Estagiário de assistente de arte',
+        company: 'CNEC Bento Gonçalves',
+        place: 'Bento Gonçalves, RS',
+        text: 'Materiais visuais para projetos acadêmicos e institucionais na agência experimental.',
+      },
+    ],
+    eduTitle: 'Formação',
+    education: ['Design Gráfico na UNIVALI (2018 – 2021)', 'Publicidade na CNEC Bento Gonçalves (2017 – 2018)'],
+    langTitle: 'Idiomas',
+    languages: ['Português, nativo', 'Inglês, avançado', 'Espanhol, intermediário'],
+    ctaTitle: 'Vamos fazer algo',
+    ctaAccent: 'que valha a pena assistir.',
+    ctaWork: 'Ver trabalhos',
+  },
+}[locale];
+
+const home = localePath(locale, '/');
+
+// Mosaico (9 peças, só horizontais): primeiro um trabalho de cada cliente/projeto, com os
+// destaques na frente; se faltar, completa com outros trabalhos dos mesmos projetos.
+const pieces = (await getPieces(locale)).filter((p) => !p.vertical);
+const ordered = [...pieces.filter((p) => p.featured), ...pieces.filter((p) => !p.featured)];
+const clients = new Set<string>();
+const firstOfEach = ordered.filter((p) => (clients.has(p.client) ? false : (clients.add(p.client), true)));
+const mosaic = [...firstOfEach, ...ordered.filter((p) => !firstOfEach.includes(p))].slice(0, 9);
+// Retrato em JPG para o compartilhamento (og:image) e os dados estruturados.
+const portraitImg = await getImage({ src: portrait, width: 1200, format: 'jpg' });
+
+// Dados estruturados: quem é a pessoa por trás do site (Google, painel de conhecimento).
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: 'Thiago Neppel',
+    alternateName: 'Thneppel',
+    jobTitle: copy.role,
+    description: copy.metaDescription,
+    url: new URL(localePath(locale, '/'), Astro.site).href,
+    image: new URL(portraitImg.src, Astro.site).href,
+    email: 'mailto:contact@thneppel.com.br',
+    address: { '@type': 'PostalAddress', addressLocality: 'Porto Alegre', addressRegion: 'RS', addressCountry: 'BR' },
+    knowsLanguage: ['pt-BR', 'en', 'es'],
+    knowsAbout: copy.disciplines.flatMap((d) => d.items),
+    sameAs: ['https://www.instagram.com/thneppel', 'https://twitter.com/Thneppel'],
+  },
+};
+---
+
+<Base title={copy.metaTitle} description={copy.metaDescription} image={portraitImg.src}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(person)} />
+
+  <article class="page">
+    <!-- Abertura: retrato + quem sou -->
+    <header class="container intro">
+      <Portrait class="photo">
+        <Image
+          src={portrait}
+          alt={t(locale, 'me.photoAlt')}
+          widths={[480, 800, 1200]}
+          sizes="(max-width: 900px) 90vw, 42vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </Portrait>
+
+      <div class="intro-text">
+        <span class="eyebrow">{copy.eyebrow}</span>
+        <h1 class="display-title">
+          Thiago Neppel
+          <span class="accent">{copy.role}</span>
+        </h1>
+        <p class="tagline">{copy.tagline}</p>
+        {copy.intro.map((p) => <p>{p}</p>)}
+
+        <dl class="stats">
+          {
+            copy.stats.map((s) => (
+              <div>
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </header>
+
+    <!-- O que eu faço -->
+    <section class="container block">
+      <span class="eyebrow">{copy.doEyebrow}</span>
+      <h2 class="display-title">
+        {copy.doTitle}
+        <span class="accent">{copy.doAccent}</span>
+      </h2>
+      <div class="disciplines">
+        {
+          copy.disciplines.map((d, i) => (
+            <div class="discipline">
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{d.name}</h3>
+              <ul>
+                {d.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Mosaico de trabalhos -->
+    <section class="container mosaic-wrap" aria-label={copy.mosaicEyebrow}>
+      <div class="mosaic">
+        {
+          mosaic.map((piece) => (
+            <a
+              class="tile"
+              href={piece.href}
+              {...(piece.external ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              <Image src={piece.image} alt="" widths={[400, 800, 1200]} sizes="(max-width: 700px) 50vw, 33vw" />
+              <span class="tile-info">
+                <span class="tile-client">{piece.client}</span>
+                <span class="tile-title">{piece.title}</span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+      <a href={`${home}#work`} class="mosaic-cta">{copy.mosaicCta} <span aria-hidden="true">→</span></a>
+    </section>
+
+    <!-- Trajetória -->
+    <section class="container block">
+      <span class="eyebrow">{copy.expEyebrow}</span>
+      <h2 class="display-title">
+        {copy.expTitle}
+        <span class="accent">{copy.expAccent}</span>
+      </h2>
+      <ol class="timeline">
+        {
+          copy.experience.map((job) => (
+            <li>
+              <span class="years">{job.years}</span>
+              <div>
+                <h3>
+                  {job.role} <span class="at">· {job.company}</span>
+                </h3>
+                <p class="place">{job.place}</p>
+                <p>{job.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="extra">
+        <div>
+          <h3>{copy.eduTitle}</h3>
+          <ul>{copy.education.map((e) => <li>{e}</li>)}</ul>
+        </div>
+        <div>
+          <h3>{copy.langTitle}</h3>
+          <ul>{copy.languages.map((l) => <li>{l}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fechamento -->
+    <section class="container cta">
+      <h2 class="display-title">
+        {copy.ctaTitle}
+        <span class="accent">{copy.ctaAccent}</span>
+      </h2>
+      <div class="cta-actions">
+        <a href={`${home}#contact`} class="btn btn-primary">{t(locale, 'nav.cta')} <span aria-hidden="true">→</span></a>
+        <a href={`${home}#work`} class="btn btn-ghost">{copy.ctaWork}</a>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .page {
+    padding: clamp(6rem, 12vw, 9rem) 0 var(--section-pad);
+  }
+
+  .eyebrow {
+    margin-bottom: 1.5rem;
+  }
+
+  /* --- Abertura --- */
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .photo {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .intro-text {
+    display: grid;
+    justify-items: start;
+  }
+
+  .intro-text .display-title {
+    font-size: clamp(2.75rem, 6.5vw, 5rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .intro-text .display-title .accent {
+    font-size: 0.62em;
+    margin-top: 0.35em;
+  }
+
+  .tagline {
+    font-size: 1.2rem;
+    color: var(--cream);
+    margin-bottom: 1.5rem;
+  }
+
+  .intro-text p:not(.tagline) {
+    font-size: 1.05rem;
+    max-width: 36rem;
+  }
+
+  .intro-text p + p {
+    margin-top: 1rem;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(220, 15, 42, 0.25);
+  }
+
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    /* Números alinhados no topo, mesmo com rótulos de alturas diferentes */
+    justify-content: flex-end;
+    gap: 0.4rem;
+    padding-right: clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  .stats div + div {
+    padding-left: clamp(1.25rem, 3vw, 2.5rem);
+    border-left: 1px solid var(--border);
+  }
+
+  .stats dd {
+    font-family: var(--font-display);
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .stats dt {
+    max-width: 9.5rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* --- Blocos --- */
+  .block {
+    display: grid;
+    justify-items: start;
+    margin-top: var(--section-pad);
+  }
+
+  .block > .display-title {
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .disciplines {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    border-top: 1px solid var(--border);
+  }
+
+  .discipline {
+    padding: 1.75rem 1.5rem 0 0;
+  }
+
+  .discipline + .discipline {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--border);
+  }
+
+  .num {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+  }
+
+  .discipline h3,
+  .extra h3 {
+    margin: 0.6rem 0 1rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    color: var(--cream);
+  }
+
+  .discipline ul,
+  .extra ul {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-secondary);
+  }
+
+  /* --- Mosaico de trabalhos ---
+     Grade de 6 colunas: o primeiro ocupa 4x2, os outros 2 colunas cada (16:9). */
+  .mosaic-wrap {
+    display: grid;
+    justify-items: end;
+    gap: 1.25rem;
+    margin-top: var(--section-pad);
+  }
+
+  .mosaic {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .tile {
+    position: relative;
+    grid-column: span 2;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+  }
+
+  .tile:first-child {
+    grid-column: span 4;
+    grid-row: span 2;
+    aspect-ratio: auto;
+  }
+
+  .tile :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition:
+      transform 0.5s var(--ease),
+      filter 0.3s var(--ease);
+  }
+
+  .tile-info {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: 0.15rem;
+    padding: 2.5rem 1rem 0.85rem;
+    background: linear-gradient(transparent, rgba(11, 10, 13, 0.92));
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.25s var(--ease),
+      transform 0.25s var(--ease);
+  }
+
+  .tile-client {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .tile-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cream);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .tile:hover :global(img),
+  .tile:focus-visible :global(img) {
+    transform: scale(1.04);
+    filter: brightness(0.85);
+  }
+
+  .tile:hover .tile-info,
+  .tile:focus-visible .tile-info {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mosaic-cta {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .mosaic-cta:hover {
+    color: var(--accent);
+  }
+
+  /* --- Trajetória --- */
+  .timeline {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timeline li {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .years {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    padding-top: 0.3rem;
+  }
+
+  .timeline h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    color: var(--cream);
+  }
+
+  .at {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .place {
+    margin: 0.2rem 0 0.6rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .timeline p:not(.place) {
+    max-width: 44rem;
+  }
+
+  .extra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    width: 100%;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* --- Fechamento --- */
+  .cta {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    margin-top: var(--section-pad);
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+
+    .photo {
+      position: static;
+      max-width: 30rem;
+    }
+
+    .disciplines {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .discipline:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .timeline li {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .mosaic {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tile,
+    .tile:first-child {
+      grid-column: span 1;
+      grid-row: auto;
+      aspect-ratio: 16 / 9;
+    }
+
+    .tile:first-child {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .stats div {
+      padding-right: 0.9rem;
+    }
+
+    .stats div + div {
+      padding-left: 0.9rem;
+    }
+
+    .stats dt {
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+    }
+
+    .disciplines,
+    .extra {
+      grid-template-columns: 1fr;
+    }
+
+    .discipline + .discipline {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+</style>

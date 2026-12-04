@@ -1,0 +1,57 @@
+---
+// Moldura do retrato: a foto P&B multiplicada sobre o vermelho da marca (fundo claro vira
+// vermelho, o preto fica preto), com linhas de varredura por cima. No hover a cor sai e
+// fica a foto original em preto e branco.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<figure class:list={['portrait', className]}>
+  <slot />
+</figure>
+
+<style>
+  .portrait {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    isolation: isolate;
+  }
+
+  .portrait :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: grayscale(1) contrast(1.05);
+    mix-blend-mode: multiply;
+    transition:
+      mix-blend-mode 0s,
+      filter 0.4s var(--ease);
+  }
+
+  /* Varredura e cantos escurecidos, no clima do CRT */
+  .portrait::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.35) 100%);
+    transition: opacity 0.4s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .portrait:hover :global(img) {
+      mix-blend-mode: normal;
+    }
+
+    .portrait:hover::after {
+      opacity: 0.4;
+    }
+  }
+</style>

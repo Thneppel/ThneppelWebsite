@@ -1,0 +1,105 @@
+---
+// "Quem sou": retrato, um parágrafo curto e o link para a página /about/ completa.
+import { Image } from 'astro:assets';
+import portrait from '../../assets/about/portrait.png';
+import { getLocale, localePath, t } from '../../i18n/ui';
+import Portrait from '../Portrait.astro';
+
+const locale = getLocale(Astro.currentLocale);
+
+const disciplines =
+  locale === 'pt-br'
+    ? ['Design', 'Marca', 'Direção', 'Filmagem', 'Edição', 'Sound design', 'Jogos', 'Software', 'Web', 'Estratégia']
+    : ['Design', 'Branding', 'Direction', 'Filming', 'Editing', 'Sound design', 'Games', 'Software', 'Web', 'Strategy'];
+---
+
+<section id="about" class="me">
+  <div class="container grid">
+    <Portrait class="photo">
+      <Image
+        src={portrait}
+        alt={t(locale, 'me.photoAlt')}
+        widths={[480, 800, 1080]}
+        sizes="(max-width: 900px) 90vw, 40vw"
+        loading="lazy"
+      />
+    </Portrait>
+
+    <div class="text">
+      <span class="eyebrow">{t(locale, 'me.eyebrow')}</span>
+      <h2 class="display-title">
+        {t(locale, 'me.title')}
+        <span class="accent">{t(locale, 'me.titleAccent')}</span>
+      </h2>
+      <p>{t(locale, 'me.text')}</p>
+
+      <ul class="tags">
+        {disciplines.map((d) => <li>{d}</li>)}
+      </ul>
+
+      <a href={localePath(locale, '/about/')} class="btn btn-ghost">
+        {t(locale, 'me.cta')} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .me {
+    padding: var(--section-pad) 0;
+    background: linear-gradient(180deg, #120c12 0%, var(--bg) 100%);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  .text {
+    display: grid;
+    justify-items: start;
+  }
+
+  .eyebrow {
+    margin-bottom: 1.75rem;
+  }
+
+  .display-title {
+    margin-bottom: 2rem;
+  }
+
+  .text p {
+    font-size: 1.05rem;
+    max-width: 34rem;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2rem 0 2.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags li {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .photo {
+      max-width: 30rem;
+    }
+  }
+</style>

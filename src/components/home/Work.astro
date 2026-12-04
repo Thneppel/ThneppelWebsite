@@ -14,7 +14,7 @@ const locale = getLocale(Astro.currentLocale);
 const projects = (await getProjects(locale)).filter((p) => p.data.group !== 'product' && p.data.inWork !== false);
 const allPieces = await getPieces(locale);
 
-// Destaques (grade 3 x 3): as peças marcadas com `featured: true` no conteúdo de cada
+// Destaques (mosaico, o primeiro grande): as peças marcadas com `featured: true` no conteúdo de cada
 // projeto (src/content/projects/*/en.md e pt-br.md).
 const FEATURED_COLS = 3;
 const projectOf = (piece: (typeof allPieces)[number]) => piece.key.slice(0, piece.key.lastIndexOf('-'));
@@ -103,7 +103,7 @@ const panels = await Promise.all(
   </div>
 
   <div class="panels">
-    <!-- Destaques: galeria só de imagens, mais larga que o conteúdo -->
+    <!-- Destaques: galeria só de imagens, em mosaico -->
     <div class="panel wide" role="tabpanel" id="panel-featured" aria-labelledby="tab-featured" data-panel="featured">
       <ul class="grid featured">
         {featured.map((p) => <li><Tile piece={p} landscape bare large /></li>)}
@@ -306,22 +306,53 @@ const panels = await Promise.all(
     grid-template-columns: repeat(5, 1fr);
   }
 
-  /* Destaques: até 1800px, com as margens laterais da página */
+  /* Destaques: mesma largura do conteúdo (igual ao mosaico da página Sobre) */
   .panel.wide {
-    max-width: 1800px;
+    max-width: var(--max-width);
     margin: 0 auto;
     padding: 0 var(--gutter);
   }
 
+  /* Destaques em mosaico: grade de 6 colunas, o primeiro ocupa 4 x 2 e os outros
+     2 colunas cada (16:9). Com 9 destaques fecha 3 linhas certinhas + 1 de 3. */
   .grid.featured {
-    grid-template-columns: repeat(3, 1fr);
-    gap: clamp(0.5rem, 1vw, 0.9rem);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
   }
 
-  /* 9 destaques: 3 colunas, ou 1 no celular (sem sobrar uma sozinha na última linha) */
+  .grid.featured > li {
+    grid-column: span 2;
+  }
+
+  .grid.featured > li:first-child {
+    grid-column: span 4;
+    grid-row: span 2;
+  }
+
+  /* O grande estica até a altura das duas linhas ao lado */
+  .grid.featured > li:first-child :global(.tile),
+  .grid.featured > li:first-child :global(.frame) {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  /* Celular: 2 colunas, o primeiro na largura toda */
   @media (max-width: 700px) {
     .grid.featured {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.featured > li {
+      grid-column: span 1;
+    }
+
+    .grid.featured > li:first-child {
+      grid-column: span 2;
+      grid-row: auto;
+    }
+
+    .grid.featured > li:first-child :global(.frame) {
+      aspect-ratio: 16 / 9;
     }
   }
 
