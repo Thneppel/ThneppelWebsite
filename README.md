@@ -11,6 +11,7 @@ Substitui os repositórios HugoPortfolio, HugoBlog e ThneppelWebsite.
 | `npx astro dev --background` | Sobe o servidor local em http://localhost:4321 (`npx astro dev stop` para parar) |
 | `npm run build` | Gera o site final em `dist/` |
 | `npm run preview` | Serve a versão gerada para conferir antes de publicar |
+| `node scripts/sync-design.mjs` | Copia as apresentações de `D:\PROJECTS\THNEPPEL\Apresentações` para `public/design/` (servidas em `/design/<projeto>/`) |
 
 ## Estrutura
 
@@ -43,7 +44,7 @@ ou redirecionar para o novo endereço.
 | LP mídia imobiliária | `/midiaimobiliariapoa/` | só PT |
 | Redirecionamentos antigos | `/blog/about/` -> `/about/` | `/blog/pt-br/about/` -> `/pt-br/about/` |
 
-Projetos atuais: artdirection, cronicdigital, depthloot, jimmykimtv, lixocarmesim,
+Projetos atuais: formia-dn (antes artdirection, redireciona), cronicdigital, depthloot, jimmykimtv, lixocarmesim,
 matkastudios, midia-imobiliaria, mondo, mysoundlib, nicenraw.
 
 Decidido: o blog em português foi padronizado para `/pt-br/blog/` (igual ao resto do site).

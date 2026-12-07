@@ -30,6 +30,9 @@ export default defineConfig({
     // Restos do Hugo: páginas que deixaram de existir no site novo.
     '/blog/about/': '/about/',
     '/blog/pt-br/about/': '/pt-br/about/',
+    // Art Direction virou fORMIA/DN (parceria com Daniel Nardes).
+    '/artdirection/': '/formia-dn/',
+    '/pt-br/artdirection/': '/pt-br/formia-dn/',
     '/mysoundlib/': 'https://mysoundlib.com/',
     '/pt-br/mysoundlib/': 'https://mysoundlib.com/',
     '/midia-imobiliaria/': '/midiaimobiliariapoa/',

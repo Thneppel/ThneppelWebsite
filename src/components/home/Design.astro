@@ -1,0 +1,168 @@
+---
+// Meus projetos de design: as apresentações de identidade visual.
+// Cada uma é uma página estática em public/design/<projeto>/ (copiada de
+// D:\PROJECTS\THNEPPEL\Apresentações por scripts/sync-design.mjs). Só em inglês.
+import { Image } from 'astro:assets';
+import { getLocale, t } from '../../i18n/ui';
+import matka from '../../assets/design/matkastudios.jpg';
+import msl from '../../assets/design/mysoundlib.jpg';
+
+const locale = getLocale(Astro.currentLocale);
+
+const decks = [
+  { title: 'Matka Studios', href: '/design/matkastudios/', cover: matka },
+  // grain: textura por cima da capa, para o degradê não mostrar faixas
+  { title: 'MySoundLib', href: '/design/mysoundlib/', cover: msl, grain: true },
+];
+---
+
+<section id="design" class="design" aria-labelledby="design-title">
+  <div class="container">
+    <header class="head">
+      <span class="eyebrow">{t(locale, 'design.eyebrow')}</span>
+      <h2 id="design-title" class="display-title">
+        {t(locale, 'design.title')} <span class="accent">{t(locale, 'design.titleAccent')}</span>
+      </h2>
+      <p>{t(locale, 'design.text')}</p>
+    </header>
+
+    <ul class="decks">
+      {
+        decks.map((d) => (
+          <li>
+            <a href={d.href} target="_blank" rel="noopener" aria-label={`${d.title}: ${t(locale, 'design.open')}`}>
+              <span class:list={['frame', { grain: d.grain }]}>
+                <Image src={d.cover} alt="" quality={90} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 46vw" />
+                <span class="view" aria-hidden="true">{t(locale, 'design.view')}</span>
+              </span>
+              <span class="caption">
+                <span class="name">{d.title}</span>
+                <span class="kind">{t(locale, 'design.kind')}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .design {
+    padding: var(--section-pad) 0;
+  }
+
+  .head {
+    max-width: 44rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .head p {
+    margin-top: 1rem;
+    color: var(--text-muted);
+  }
+
+  .decks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .decks a {
+    display: grid;
+    gap: 0.2rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    margin-bottom: 0.75rem;
+  }
+
+  .frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease);
+  }
+
+  /* Grão fino por cima (o mesmo da apresentação), para o degradê não mostrar faixas */
+  .frame.grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.45;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .decks a:hover .frame :global(img),
+  .decks a:focus-visible .frame :global(img) {
+    transform: scale(1.03);
+  }
+
+  /* Selo no canto inferior direito da capa */
+  .view {
+    position: absolute;
+    z-index: 1;
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid #fff;
+    background: transparent;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      transform 0.25s var(--ease);
+  }
+
+  .decks a:hover .view,
+  .decks a:focus-visible .view {
+    background: #fff;
+    color: #000;
+    transform: translateY(-2px);
+  }
+
+  .caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .name {
+    font-weight: 700;
+    font-size: 1.25rem;
+    transition: color 0.2s var(--ease);
+  }
+
+  .decks a:hover .name {
+    color: var(--cream);
+  }
+
+  .kind {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 900px) {
+    .decks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

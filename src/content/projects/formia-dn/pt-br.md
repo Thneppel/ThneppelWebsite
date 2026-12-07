@@ -1,6 +1,6 @@
 ---
-title: Direção de Arte
-category: Design
+title: fORMIA/DN
+category: Parceria de design
 group: design
 order: 100
 cover: ./condominiosimples.png
@@ -28,4 +28,4 @@ media:
     video: https://youtu.be/sSgp4IQJ-YU
 ---
 
-Alguns projetos de identidade visual e design gráfico que desenvolvi para clientes de diferentes áreas. O foco foi estruturar direções de arte consistentes, criando tipografias, paletas e peças pensadas para funcionar tanto no digital quanto no impresso.
+A fORMIA/DN é a minha parceria de design com o Daniel Nardes. Nestas identidades visuais para clientes de diferentes áreas, eu auxiliei o Daniel na direção de arte, nos elementos gráficos e nas aplicações, pensadas para funcionar tanto no digital quanto no impresso.

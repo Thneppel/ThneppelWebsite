@@ -51,6 +51,15 @@ export const ui = {
     'work.featured': 'Highlights',
     'work.viewProject': 'Project page',
 
+    'design.eyebrow': 'Design',
+    'design.title': 'Brand',
+    'design.titleAccent': 'identities.',
+    'design.text':
+      'Identities I designed for my own projects. Each one is a presentation you scroll through: the brand, color, type, interface and motion.',
+    'design.kind': 'Brand identity',
+    'design.open': 'Open the presentation',
+    'design.view': 'View',
+
     'product.eyebrow': 'My product',
     'product.text':
       'A fast, local sound effects manager for video editors. Hit a shortcut over your editor, grab the exact slice of sound you need and drop it straight onto the timeline. No subscription, no Alt+Tab.',
@@ -156,6 +165,15 @@ export const ui = {
     'work.titleAccent': 'selecionados.',
     'work.featured': 'Destaques',
     'work.viewProject': 'Página do projeto',
+
+    'design.eyebrow': 'Design',
+    'design.title': 'Identidades',
+    'design.titleAccent': 'visuais.',
+    'design.text':
+      'Identidades que criei para os meus próprios projetos. Cada uma é uma apresentação para rolar: marca, cor, tipografia, interface e movimento.',
+    'design.kind': 'Identidade visual',
+    'design.open': 'Abrir a apresentação',
+    'design.view': 'Ver',
 
     'product.eyebrow': 'Meu produto',
     'product.text':

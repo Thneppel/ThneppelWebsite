@@ -1,6 +1,6 @@
 ---
-title: Art Direction
-category: Design
+title: fORMIA/DN
+category: Design partnership
 group: design
 order: 100
 cover: ./condominiosimples.png
@@ -28,4 +28,4 @@ media:
     video: https://youtu.be/sSgp4IQJ-YU
 ---
 
-A look into the graphic design side of my work. These are brand identities and visual systems I built for various clients, focused on art direction, custom assets, and making sure the look holds up across digital platforms and print.
+fORMIA/DN is my design partnership with Daniel Nardes. On these brand identities for clients in many industries, I assisted Daniel with art direction, custom assets and the applications, so each look holds up on screen and in print.
