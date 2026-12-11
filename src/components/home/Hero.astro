@@ -30,10 +30,12 @@ const first = sequence.find((id) => id !== '3d');
   <!-- Saída do shader CRT (cobre a abertura inteira; o menu fica por cima) -->
   <canvas class="crt" data-crt aria-hidden="true"></canvas>
 
-  <!-- Nome gigante atrás do símbolo, em duas linhas -->
+  <!-- Nome gigante atrás do símbolo: duas linhas (THIAGO / NEPPEL) e, em tela vertical,
+       quatro (THI / AGO / NEP / PEL). Cada pedaço é um <span> que o CRT desenha no lugar
+       dele (heroCrt.ts); as linhas são <div>, para não serem desenhadas de novo. -->
   <div class="backname" aria-hidden="true">
-    <span>Thiago</span>
-    <span>Neppel</span>
+    <div class="row"><span>Thi</span><span>ago</span></div>
+    <div class="row"><span>Nep</span><span>pel</span></div>
   </div>
 
   <div
@@ -327,6 +329,18 @@ const first = sequence.find((id) => id !== '3d');
 
     .backname {
       font-size: 25vw;
+    }
+  }
+
+  /* Tela vertical (celular em pé, monitor vertical, janela estreita): o nome em quatro
+     linhas, maior, ocupando a altura em vez de ficar numa faixa fina no meio */
+  @media (max-aspect-ratio: 4 / 5) {
+    .backname .row {
+      display: contents;
+    }
+
+    .backname {
+      font-size: min(42vw, 20vh);
     }
   }
 </style>
