@@ -205,7 +205,14 @@
     // ---- inputs: pointer, page mood, glow anchors
     const ptr = { x: 0, y: 0, last: -1e9 };
     // only a mouse or pen holds the lantern: a finger scrolling the page would drag the light around
-    addEventListener("pointermove", e => { if (e.pointerType === "touch") return; ptr.x = e.clientX; ptr.y = e.clientY; ptr.last = performance.now(); }, { passive: true });
+    // pointer relative to the canvas (full screen in the brandbook, a card on the site); it only
+    // holds the lantern while over the canvas
+    addEventListener("pointermove", e => {
+      if (e.pointerType === "touch") return;
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (x < 0 || y < 0 || x > r.width || y > r.height) return;
+      ptr.x = x; ptr.y = y; ptr.last = performance.now();
+    }, { passive: true });
     document.addEventListener("pointerleave", () => { ptr.last = -1e9; });
 
     const moods = [...document.querySelectorAll("[data-light]")];

@@ -19,7 +19,13 @@
     size(); addEventListener('resize', size);
 
     let mx = 0, my = 0, tmx = 0, tmy = 0;
-    addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; tmx = e.clientX / W - .5; tmy = e.clientY / H - .5; }, { passive: true });
+    // pointer relative to the canvas (full screen in the brandbook, a card on the site); outside it, rest
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (x < 0 || y < 0 || x > r.width || y > r.height) { tmx = tmy = 0; return; }
+      tmx = x / W - .5; tmy = y / H - .5;
+    }, { passive: true });
 
     const st = { x: .5, y: .5, p: 1, wv: 1, g: [...MOODS.green[0]], w: [...MOODS.green[1]] };
     let last = 0, drift = 0, first = true;

@@ -9,10 +9,26 @@ import msl from '../../assets/design/mysoundlib.jpg';
 
 const locale = getLocale(Astro.currentLocale);
 
+// Cada capa roda ao vivo o mesmo fundo da apresentação (engine), com o logo por cima.
+// A imagem fica embaixo: aparece até o fundo carregar e é o que fica sem WebGL ou com
+// movimento reduzido. O fundo só liga perto da tela e para quando sai dela (script abaixo).
 const decks = [
-  { title: 'Matka Studios', href: '/design/matkastudios/', cover: matka },
+  {
+    title: 'Matka Studios',
+    href: '/design/matkastudios/',
+    cover: matka,
+    engine: 'orgao',
+    logo: '/design/matkastudios/assets/logo/seal-red.svg',
+  },
   // grain: textura por cima da capa, para o degradê não mostrar faixas
-  { title: 'MySoundLib', href: '/design/mysoundlib/', cover: msl, grain: true },
+  {
+    title: 'MySoundLib',
+    href: '/design/mysoundlib/',
+    cover: msl,
+    grain: true,
+    engine: 'world',
+    logo: '/design/mysoundlib/assets/logo/logo.svg',
+  },
 ];
 ---
 
@@ -32,7 +48,11 @@ const decks = [
           <li>
             <a href={d.href} target="_blank" rel="noopener" aria-label={`${d.title}: ${t(locale, 'design.open')}`}>
               <span class:list={['frame', { grain: d.grain }]}>
-                <Image src={d.cover} alt="" quality={90} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 46vw" />
+                <span class="art" data-engine={d.engine}>
+                  <Image src={d.cover} alt="" quality={90} widths={[480, 800, 1200]} sizes="(max-width: 900px) 100vw, 46vw" />
+                  <canvas aria-hidden="true"></canvas>
+                  <img class:list={['logo', d.engine]} src={d.logo} alt="" loading="lazy" decoding="async" />
+                </span>
                 <span class="view" aria-hidden="true">{t(locale, 'design.view')}</span>
               </span>
               <span class="caption">
@@ -46,6 +66,96 @@ const decks = [
     </ul>
   </div>
 </section>
+
+<script>
+  // Liga o fundo ao vivo de cada capa com os mesmos scripts das apresentações
+  // (public/design/<projeto>/assets/js/). Carrega só quando o card chega perto da tela,
+  // desenha só enquanto ele está visível e não roda com movimento reduzido.
+  type State = () => Record<string, unknown>;
+  type Engine = { start: (canvas: HTMLCanvasElement, opts: { base?: string; state: State }) => unknown };
+  const w = window as unknown as { World?: Engine; Orgao?: Engine };
+
+  const ENGINES = {
+    world: {
+      src: '/design/mysoundlib/assets/js/world.js',
+      get: () => w.World,
+      // brilho no centro da capa (data-glow ".5,.46"), ondas como na capa (data-waves 2.4)
+      opts: (canvas: HTMLCanvasElement, visible: () => boolean) => ({
+        state: () =>
+          visible()
+            ? { on: true, x: canvas.clientWidth * 0.5, y: canvas.clientHeight * 0.46, mood: 'green', power: 1, waves: 2.4 }
+            : { on: false },
+      }),
+    },
+    orgao: {
+      src: '/design/matkastudios/assets/js/orgao.js',
+      get: () => w.Orgao,
+      // a luz gira em torno do selo, no centro da capa
+      opts: (canvas: HTMLCanvasElement, visible: () => boolean) => ({
+        base: '/design/matkastudios/assets/orgao/',
+        state: () => ({
+          light: 1,
+          anchor: [canvas.clientWidth * 0.5, canvas.clientHeight * 0.49],
+          pause: !visible(),
+        }),
+      }),
+    },
+  } as const;
+
+  const loaded = new Map<string, Promise<void>>();
+  function load(src: string) {
+    if (!loaded.has(src)) {
+      loaded.set(
+        src,
+        new Promise((ok, fail) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = () => ok();
+          s.onerror = () => fail(new Error(`could not load ${src}`));
+          document.head.append(s);
+        }),
+      );
+    }
+    return loaded.get(src)!;
+  }
+
+  async function run(art: HTMLElement, visible: () => boolean) {
+    const kind = art.dataset.engine as keyof typeof ENGINES;
+    const engine = ENGINES[kind];
+    const canvas = art.querySelector('canvas');
+    if (!engine || !canvas) return;
+    try {
+      await load(engine.src);
+      const api = engine.get();
+      if (!api) return;
+      const ok = await api.start(canvas, engine.opts(canvas, visible));
+      if (ok === false) return; // sem WebGL: fica a imagem
+      // espera o primeiro quadro antes de cobrir a imagem
+      requestAnimationFrame(() => requestAnimationFrame(() => art.classList.add('live')));
+    } catch (e) {
+      console.warn('design cover stays still:', e);
+    }
+  }
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    document.querySelectorAll<HTMLElement>('.design .art[data-engine]').forEach((art) => {
+      let inView = false;
+      let started = false;
+      new IntersectionObserver(
+        ([e]) => {
+          if (e.isIntersecting && !started) {
+            started = true;
+            run(art, () => inView);
+          }
+        },
+        { rootMargin: '300px 0px' },
+      ).observe(art);
+      new IntersectionObserver(([e]) => {
+        inView = e.isIntersecting;
+      }).observe(art);
+    });
+  }
+</script>
 
 <style>
   .design {
@@ -87,11 +197,51 @@ const decks = [
     margin-bottom: 0.75rem;
   }
 
-  .frame :global(img) {
+  /* Capa: imagem, fundo ao vivo e logo, empilhados; cresce junto no hover */
+  .art {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .art > :global(img),
+  .art canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.6s var(--ease);
+  }
+
+  /* Fundo e logo entram por cima da imagem quando o fundo começa a desenhar (.live) */
+  .art canvas,
+  .art .logo {
+    opacity: 0;
+    transition: opacity 0.8s var(--ease);
+  }
+
+  .art.live canvas,
+  .art.live .logo {
+    opacity: 1;
+  }
+
+  /* Logo no tamanho e lugar da capa da apresentação */
+  .art .logo {
+    position: absolute;
+    left: 50%;
+    top: 49%;
+    height: auto;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .art .logo.world {
+    width: 49%;
+  }
+
+  .art .logo.orgao {
+    width: 11.4%;
+    filter: drop-shadow(0 0 24px rgba(0, 0, 0, 0.6));
   }
 
   /* Grão fino por cima (o mesmo da apresentação), para o degradê não mostrar faixas */
@@ -105,8 +255,8 @@ const decks = [
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  .decks a:hover .frame :global(img),
-  .decks a:focus-visible .frame :global(img) {
+  .decks a:hover .art,
+  .decks a:focus-visible .art {
     transform: scale(1.03);
   }
 
