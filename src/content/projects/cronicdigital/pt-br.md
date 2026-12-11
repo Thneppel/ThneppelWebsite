@@ -61,4 +61,4 @@ media:
     video: https://youtu.be/NHvsQtjKuLw?si=o31F9vmTusCHS8PK
 ---
 
-Durante cinco anos na [Cronic Digital](https://cronic.com.br/), dirigi e produzi campanhas publicitárias, filmes institucionais e conteúdos de marca. Foi nesse período que passei a incorporar ferramentas de IA ao fluxo de pós-produção para acelerar conceitos e testes visuais.
+De 2021 a 2025 liderei a produção audiovisual da [Cronic Digital](https://cronic.com.br/), e sigo trabalhando com a agência em projetos freelance. Dirigi e produzi campanhas publicitárias, filmes institucionais e conteúdos de marca, e o design também era meu: peças de campanha, redes sociais e os motion graphics dos vídeos. Foi nesse período que passei a incorporar ferramentas de IA à produção e à pós-produção, para acelerar conceitos e testes visuais.

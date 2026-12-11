@@ -523,7 +523,13 @@ export async function createHeroCrt(opts: HeroCrtOptions): Promise<HeroCrt> {
 
     asciiGrid = opts.backname ? buildAsciiGrid(opts.backname, heroRect, W, H) : null;
     bgSize = [W, H];
+    const prevW = bgCanvas.width;
+    const prevH = bgCanvas.height;
     paintBackground(bgCanvas, W, H, bgScale, asciiGrid, performance.now());
+    // A textura na GPU tem tamanho fixo: se o canvas mudou de tamanho (janela redimensionada,
+    // celular girado), descarta para o three.js criar outra no tamanho novo. Sem isso, o nome
+    // de fundo ficava esticado até recarregar a página.
+    if (bgCanvas.width !== prevW || bgCanvas.height !== prevH) bgTexture.dispose();
     bgTexture.needsUpdate = true;
 
     blurHMat.uniforms.blur.value = [PARAMS.blur_x / sw, 0];

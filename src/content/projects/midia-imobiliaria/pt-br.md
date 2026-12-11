@@ -8,6 +8,12 @@ link: /midiaimobiliariapoa/
 # Já tem seção própria na home (components/home/RealEstate.astro).
 inWork: false
 watch: https://www.youtube.com/watch?v=68AdIFoKKUw
+# Sem aba em Selected work (inWork: false), mas o demo reel entra nos Destaques da home.
+media:
+  - image: ./demo-reel.jpg
+    featured: true
+    title: Demo reel de imóveis
+    video: https://www.youtube.com/watch?v=68AdIFoKKUw
 ---
 
 

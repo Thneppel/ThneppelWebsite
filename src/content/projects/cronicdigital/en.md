@@ -61,4 +61,4 @@ media:
     video: https://youtu.be/NHvsQtjKuLw?si=o31F9vmTusCHS8PK
 ---
 
-Over five years working with [Cronic Digital](https://cronic.com.br/), I directed and produced commercial campaigns, institutional films, and branded content. It was also where I started integrating AI tools directly into our production and post-production pipeline to speed up concepts and visual experiments.
+From 2021 to 2025 I led audiovisual production at [Cronic Digital](https://cronic.com.br/), and I still work with the agency on freelance projects. I directed and produced commercial campaigns, institutional films and branded content, and the design was mine too: campaign pieces, social media and the motion graphics in the videos. It was also where I started bringing AI tools into production and post-production, to speed up concepts and visual experiments.

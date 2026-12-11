@@ -26,12 +26,12 @@ export const ui = {
     'hero.role': 'Designer · Creative director',
 
     'about.eyebrow': 'What I do',
-    'about.title': 'Ideas cut',
-    'about.titleAccent': 'to be watched.',
+    'about.title': 'From the first sketch',
+    'about.titleAccent': 'to the final cut.',
     'about.p1':
-      'I am a creative director with roots in design, advertising and video production. I turn briefs into videos people actually finish: from YouTube channels and game ads to brand campaigns.',
+      "I'm a designer and creative director with roots in advertising and video production. I turn briefs into brands, campaigns and videos people actually finish, from YouTube channels and game ads to real estate films.",
     'about.p2':
-      'Every project is concept, script, edit and pacing working together, so the message lands and the audience stays until the last frame.',
+      'Design runs through all of it. The identity, the graphics, the motion and the edit come from the same hands, so the message lands and the audience stays until the last frame.',
     'about.stat.years': 'Years in video',
     'about.stat.videos': 'Videos in portfolio',
     'about.stat.clients': 'Brands & channels',
@@ -141,12 +141,12 @@ export const ui = {
     'hero.role': 'Designer · Diretor criativo',
 
     'about.eyebrow': 'O que eu faço',
-    'about.title': 'Ideias editadas',
-    'about.titleAccent': 'para serem vistas.',
+    'about.title': 'Do primeiro rascunho',
+    'about.titleAccent': 'ao corte final.',
     'about.p1':
-      'Sou diretor criativo com raízes em design, publicidade e produção audiovisual. Transformo briefings em vídeos que as pessoas assistem até o fim: de canais do YouTube e anúncios de jogos a campanhas de marca.',
+      'Sou designer e diretor criativo, com raízes em publicidade e produção audiovisual. Transformo briefings em marcas, campanhas e vídeos que as pessoas assistem até o fim: de canais do YouTube e anúncios de jogos a filmes de imóveis.',
     'about.p2':
-      'Cada projeto junta conceito, roteiro, edição e ritmo, para a mensagem chegar e o público ficar até o último frame.',
+      'O design passa por tudo. A identidade, os gráficos, o motion e a edição saem das mesmas mãos, para a mensagem chegar e o público ficar até o último frame.',
     'about.stat.years': 'Anos em audiovisual',
     'about.stat.videos': 'Vídeos no portfólio',
     'about.stat.clients': 'Marcas e canais',
